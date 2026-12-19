@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="royal_blue">#FF174DAA</color>
+    <color name="deep_blue">#FF123B78</color>
+    <color name="robotics_green">#FF08B995</color>
+    <color name="dark_green">#FF07845F</color>
+    <color name="light_blue">#FFF0F5FC</color>
+    <color name="black">#FF0F172A</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

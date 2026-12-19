@@ -1,0 +1,6 @@
+{
+  "name": "Robo Vance",
+  "description": "Company, school, and teacher management workspace for robotics education.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

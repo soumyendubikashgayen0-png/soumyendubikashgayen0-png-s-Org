@@ -1,0 +1,408 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated workspace account with unique Robo Vance ID and assigned role.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "employeeId": { "type": "string", "description": "Unique ID e.g. RV-ADM-101, RV-MEM-201, RV-TCH-301" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "ADMIN", "MEMBER", "TEACHER"] },
+        "department": { "type": "string" },
+        "responsibilities": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "active": { "type": "boolean" },
+        "mustChangePassword": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "employeeId", "fullName", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "UserRole": {
+      "title": "UserRole",
+      "description": "Authoritative role lookup document used for RBAC security rule enforcement.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "ADMIN", "MEMBER", "TEACHER"] },
+        "active": { "type": "boolean" },
+        "schoolId": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "active", "updatedAt"]
+    },
+    "AccountInvite": {
+      "title": "AccountInvite",
+      "description": "Admin-issued invitation/onboarding record for new admins, members, and teachers.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string", "enum": ["ADMIN", "MEMBER", "TEACHER"] },
+        "department": { "type": "string" },
+        "responsibilities": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "DEACTIVATED"] },
+        "inviteCode": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "fullName", "email", "role", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "School": {
+      "title": "School",
+      "description": "Partner school with unique School ID and approval workflow.",
+      "type": "object",
+      "properties": {
+        "schoolCode": { "type": "string" },
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "contactDetails": { "type": "string" },
+        "adminName": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "ACTIVE", "INACTIVE"] },
+        "requestedBy": { "type": "string" },
+        "assignedTeacherIds": { "type": "array" },
+        "assignedMemberIds": { "type": "array" },
+        "activeClassCount": { "type": "number" },
+        "studentCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolCode", "name", "status", "requestedBy", "createdAt", "updatedAt"]
+    },
+    "RoboticsClass": {
+      "title": "RoboticsClass",
+      "description": "Class 3 to Class 12 robotics cohort managed by a teacher.",
+      "type": "object",
+      "properties": {
+        "classCode": { "type": "string" },
+        "name": { "type": "string" },
+        "level": { "type": "number" },
+        "projectType": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "archived": { "type": "boolean" },
+        "studentCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classCode", "name", "level", "schoolId", "teacherId", "archived", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student roster record managed inside a teacher's class.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "guardianContact": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "rollNumber", "classId", "schoolId", "teacherId", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance sheet for a robotics class.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "className": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "date": { "type": "string" },
+        "presentCount": { "type": "number" },
+        "absentCount": { "type": "number" },
+        "presentStudentIds": { "type": "array" },
+        "absentStudentIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "schoolId", "teacherId", "date", "presentCount", "absentCount", "createdAt", "updatedAt"]
+    },
+    "CurriculumItem": {
+      "title": "CurriculumItem",
+      "description": "Class-wise robotics curriculum unit and lesson plan.",
+      "type": "object",
+      "properties": {
+        "classLevel": { "type": "number" },
+        "unitNumber": { "type": "number" },
+        "unitTitle": { "type": "string" },
+        "lessonTitle": { "type": "string" },
+        "description": { "type": "string" },
+        "objectives": { "type": "string" },
+        "duration": { "type": "string" },
+        "coreConcepts": { "type": "string" },
+        "suggestedHardware": { "type": "string" },
+        "practicalActivities": { "type": "string" },
+        "projectName": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classLevel", "unitNumber", "unitTitle", "lessonTitle", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "RoboticsProject": {
+      "title": "RoboticsProject",
+      "description": "Robotics build project with wiring, code, working principle, and links.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "classLevel": { "type": "number" },
+        "difficulty": { "type": "string", "enum": ["BEGINNER", "INTERMEDIATE", "ADVANCED"] },
+        "description": { "type": "string" },
+        "components": { "type": "string" },
+        "circuitDiagram": { "type": "string" },
+        "wiringInstructions": { "type": "string" },
+        "workingPrinciple": { "type": "string" },
+        "programmingCode": { "type": "string" },
+        "pptUrl": { "type": "string" },
+        "pdfUrl": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "classLevel", "difficulty", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "LearningMaterial": {
+      "title": "LearningMaterial",
+      "description": "PPT, PDF, DOC, image, and worksheet resources for teachers.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "fileType": { "type": "string", "enum": ["PPT", "PPTX", "PDF", "DOC", "DOCX", "IMAGE", "WORKSHEET"] },
+        "classLevel": { "type": "number" },
+        "projectName": { "type": "string" },
+        "description": { "type": "string" },
+        "fileUrl": { "type": "string" },
+        "fileSizeLabel": { "type": "string" },
+        "published": { "type": "boolean" },
+        "uploadedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "fileType", "classLevel", "published", "uploadedBy", "createdAt", "updatedAt"]
+    },
+    "StaffTask": {
+      "title": "StaffTask",
+      "description": "Task assigned by admin to a company member.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "assignedTo": { "type": "string" },
+        "assignedToName": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "deadline": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "IN_PROGRESS", "COMPLETED", "OVERDUE"] },
+        "notes": { "type": "string" },
+        "attachmentUri": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "assignedTo", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SchoolVisit": {
+      "title": "SchoolVisit",
+      "description": "Field visit log submitted by a company member.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string" },
+        "memberName": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "visitDate": { "type": "string" },
+        "purpose": { "type": "string" },
+        "notes": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "status": { "type": "string", "enum": ["SUBMITTED", "REVIEWED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberId", "schoolId", "visitDate", "purpose", "status", "createdAt", "updatedAt"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Robotics kit or hardware component stock and request record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "sku": { "type": "string" },
+        "quantity": { "type": "number" },
+        "minThreshold": { "type": "number" },
+        "condition": { "type": "string", "enum": ["GOOD", "LOW_STOCK", "DAMAGED"] },
+        "schoolId": { "type": "string" },
+        "catalogItem": { "type": "boolean" },
+        "requestedBy": { "type": "string" },
+        "requestedByName": { "type": "string" },
+        "requestStatus": { "type": "string", "enum": ["NONE", "PENDING", "APPROVED", "REJECTED"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "quantity", "condition", "catalogItem", "requestStatus", "createdAt", "updatedAt"]
+    },
+    "ExpenseClaim": {
+      "title": "ExpenseClaim",
+      "description": "Work expense submission by a company member.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string" },
+        "memberName": { "type": "string" },
+        "amount": { "type": "number" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "receiptUri": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "reviewedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberId", "amount", "category", "status", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Teacher support request for kits, parts, or technical help.",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "category": { "type": "string", "enum": ["DAMAGED_KIT", "MISSING_PART", "TECHNICAL", "GENERAL"] },
+        "subject": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS", "RESOLVED"] },
+        "adminReply": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherId", "category", "subject", "status", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Company-wide or audience-targeted announcement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "audience": { "type": "string", "enum": ["ALL", "MEMBERS", "TEACHERS", "SCHOOL"] },
+        "schoolId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "audience", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Per-user workspace notification item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "type": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "read", "createdAt", "updatedAt"]
+    },
+    "CompanyEvent": {
+      "title": "CompanyEvent",
+      "description": "Shared company calendar event.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "eventType": { "type": "string", "enum": ["TRAINING", "WORKSHOP", "VISIT", "MEETING", "COMPETITION", "HOLIDAY", "DEADLINE"] },
+        "date": { "type": "string" },
+        "timeLabel": { "type": "string" },
+        "location": { "type": "string" },
+        "description": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["ALL", "STAFF", "TEACHERS"] },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "eventType", "date", "visibility", "createdBy", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMessage": {
+      "title": "WorkspaceMessage",
+      "description": "Internal direct message thread item.",
+      "type": "object",
+      "properties": {
+        "threadUserId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "participants": { "type": "array" },
+        "body": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["threadUserId", "senderId", "participants", "body", "read", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Audit log of key workspace actions.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "actorRole": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "action", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User profiles" },
+    "/roles/{userId}": { "schema": { "$ref": "#/entities/UserRole" }, "description": "Authoritative RBAC role assignments" },
+    "/invitations/{inviteId}": { "schema": { "$ref": "#/entities/AccountInvite" }, "description": "Pending account invitations" },
+    "/inviteClaims/{claimKey}": { "schema": { "$ref": "#/entities/AccountInvite" }, "description": "PII-free one-time atomic invite claim tokens keyed by EMPLOYEEID_INVITECODE" },
+    "/schools/{schoolId}": { "schema": { "$ref": "#/entities/School" }, "description": "Schools registry" },
+    "/classes/{classId}": { "schema": { "$ref": "#/entities/RoboticsClass" }, "description": "Robotics classes 3-12" },
+    "/students/{studentId}": { "schema": { "$ref": "#/entities/Student" }, "description": "Students roster" },
+    "/attendance/{attendanceId}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Class attendance sheets" },
+    "/curriculum/{itemId}": { "schema": { "$ref": "#/entities/CurriculumItem" }, "description": "Curriculum library" },
+    "/projects/{projectId}": { "schema": { "$ref": "#/entities/RoboticsProject" }, "description": "Robotics projects library" },
+    "/learningMaterials/{materialId}": { "schema": { "$ref": "#/entities/LearningMaterial" }, "description": "PPT, PDF, and worksheet library" },
+    "/tasks/{taskId}": { "schema": { "$ref": "#/entities/StaffTask" }, "description": "Staff tasks" },
+    "/schoolVisits/{visitId}": { "schema": { "$ref": "#/entities/SchoolVisit" }, "description": "Member school visits" },
+    "/inventory/{itemId}": { "schema": { "$ref": "#/entities/InventoryItem" }, "description": "Hardware inventory and requests" },
+    "/expenses/{expenseId}": { "schema": { "$ref": "#/entities/ExpenseClaim" }, "description": "Member expense claims" },
+    "/supportTickets/{ticketId}": { "schema": { "$ref": "#/entities/SupportTicket" }, "description": "Teacher support tickets" },
+    "/announcements/{announcementId}": { "schema": { "$ref": "#/entities/Announcement" }, "description": "Announcements" },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/AppNotification" }, "description": "User notifications" },
+    "/events/{eventId}": { "schema": { "$ref": "#/entities/CompanyEvent" }, "description": "Shared company calendar events" },
+    "/messages/{messageId}": { "schema": { "$ref": "#/entities/WorkspaceMessage" }, "description": "Internal messages" },
+    "/activityLogs/{logId}": { "schema": { "$ref": "#/entities/ActivityLog" }, "description": "Audit activity logs" }
+  }
+}
